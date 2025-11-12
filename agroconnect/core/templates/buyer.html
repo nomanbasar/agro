@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Buyer Panel</h2>
+
+<h3>Browse Fresh Produce</h3>
+<table>
+    <tr>
+        <th>Item</th>
+        <th>Farmer</th>
+        <th>Available Qty</th>
+        <th>Price/kg</th>
+        <th>Action</th>
+    </tr>
+    {% for p in produce_list %}
+    <tr>
+        <td>{{ p.item }}</td>
+        <td>{{ p.farmer.get_full_name|default:p.farmer.username }}</td>
+        <td>{{ p.qty }} kg</td>
+        <td>৳{{ p.price }}</td>
+        <td>
+            <form method="post" style="display:inline;">
+                {% csrf_token %}
+                <input type="hidden" name="produce" value="{{ p.id }}">
+                <input type="number" name="qty" min="1" max="{{ p.qty }}" value="1" style="width:50px;" required>
+                <button type="submit" style="width:auto;padding:5px 10px;">Order</button>
+            </form>
+        </td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="5" style="text-align:center;color:#888;">No produce available right now.</td></tr>
+    {% endfor %}
+</table>
+
+<h3>Your Orders</h3>
+<table>
+    <tr>
+        <th>Item</th>
+        <th>Farmer</th>
+        <th>Qty</th>
+        <th>Total</th>
+        <th>Status</th>
+        <th>Ordered At</th>
+    </tr>
+    {% for o in orders %}
+    <tr>
+        <td>{{ o.produce.item }}</td>
+        <td>{{ o.produce.farmer.get_full_name|default:o.produce.farmer.username }}</td>
+        <td>{{ o.qty }} kg</td>
+        <td>৳{{ o.total }}</td>
+        <td>
+            <span style="padding:3px 8px;border-radius:4px;font-size:0.9em;
+                {% if o.status == 'pending' %}background:#fff3cd;color:#856404;
+                {% elif o.status == 'confirmed' %}background:#d4edda;color:#155724;
+                {% elif o.status == 'delivered' %}background:#d1ecf1;color:#0c5460;
+                {% else %}background:#f8d7da;color:#721c24;{% endif %}">
+                {{ o.get_status_display }}
+            </span>
+        </td>
+        <td>{{ o.ordered_at|date:"d M, h:i A" }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="6" style="text-align:center;color:#888;">No orders yet.</td></tr>
+    {% endfor %}
+</table>
+<p style="margin-top:20px;"><a href="{% url 'dashboard' %}">Dashboard</a> | 
+<a href="{% url 'logout' %}">Logout</a></p>
+{% endblock %}

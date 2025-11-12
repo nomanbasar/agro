@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Farmer Panel</h2>
+<h3>Add Produce</h3>
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Add</button>
+</form>
+
+<h3>Your Produce</h3>
+<table>
+    <tr><th>Item</th><th>Qty</th><th>Price</th><th>Date</th></tr>
+    {% for p in produce_list %}
+    <tr><td>{{ p.item }}</td><td>{{ p.qty }}</td><td>{{ p.price }}</td><td>{{ p.added_on }}</td></tr>
+    {% endfor %}
+</table>
+
+<h3>Orders</h3>
+<table>
+    <tr><th>Buyer</th><th>Item</th><th>Qty</th><th>Total</th><th>Status</th></tr>
+    {% for o in orders %}
+    <tr><td>{{ o.buyer }}</td><td>{{ o.produce.item }}</td><td>{{ o.qty }}</td><td>{{ o.total }}</td><td>{{ o.status }}</td></tr>
+    {% endfor %}
+</table>
+<p style="margin-top:20px;"><a href="{% url 'dashboard' %}">Dashboard</a> | 
+<a href="{% url 'logout' %}">Logout</a></p>
+{% endblock %}

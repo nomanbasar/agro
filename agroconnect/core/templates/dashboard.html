@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Welcome, {{ user.get_full_name|default:user.username }}!</h2>
+<p>Role: <strong>{{ profile.role|capfirst }}</strong></p>
+
+{% if profile.role == 'farmer' %}
+    <a href="{% url 'farmer_panel' %}"><button>Farmer Panel</button></a>
+{% elif profile.role == 'buyer' %}
+    <a href="{% url 'buyer_panel' %}"><button>Buyer Panel</button></a>
+{% else %}
+    <a href="{% url 'admin_panel' %}"><button>Admin Panel</button></a>
+{% endif %}
+{% endblock %}

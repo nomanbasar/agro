@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Admin Control Tower</h2>
+
+<h3>Pending User Approvals</h3>
+{% if pending %}
+<table>
+    <tr><th>Name</th><th>Phone</th><th>Role</th><th>Action</th></tr>
+    {% for p in pending %}
+    <tr>
+        <td>{{ p.user.get_full_name|default:p.user.username }}</td>
+        <td>{{ p.phone }}</td>
+        <td>{{ p.get_role_display }}</td>
+        <td>
+            <form method="post" style="display:inline;">
+                {% csrf_token %}
+                <input type="hidden" name="approve_user" value="{{ p.user.id }}">
+                <button type="submit" style="background:#007bff;">Approve</button>
+            </form>
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+{% else %}
+<p style="color:#28a745;">All users are approved!</p>
+{% endif %}
+
+<h3>Broadcast Message to All</h3>
+<form method="post">
+    {% csrf_token %}
+    {{ msg_form.as_p }}
+    <button type="submit">Send to Everyone</button>
+</form>
+
+<h3>Recent Broadcasts</h3>
+<table>
+    <tr><th>Title</th><th>Message</th><th>Sent</th></tr>
+    {% for m in messages %}
+    <tr>
+        <td><strong>{{ m.title }}</strong></td>
+        <td>{{ m.body|linebreaks }}</td>
+        <td>{{ m.sent_at|date:"d M, Y h:i A" }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="3" style="text-align:center;color:#888;">No messages sent yet.</td></tr>
+    {% endfor %}
+</table>
+
+<hr>
+<p><a href="{% url 'admin:index' %}"><button style="background:#6c757d;">Go to Django Admin</button></a></p>
+<p style="margin-top:20px;"><a href="{% url 'dashboard' %}">Dashboard</a> | 
+<a href="{% url 'logout' %}">Logout</a></p>
+{% endblock %}
